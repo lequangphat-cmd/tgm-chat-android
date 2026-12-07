@@ -12,4 +12,8 @@
     <string name="tgm_tab_tasks">Nhiệm vụ</string>
     <string name="tgm_tab_settings">Cài đặt</string>
     <string name="tgm_downloading">Đang tải %1$s</string>
+    <string name="tgm_search_filter_sender">Người gửi</string>
+    <string name="tgm_search_filter_date">Ngày gửi</string>
+    <string name="tgm_search_filter_any_sender">Tất cả mọi người</string>
+    <string name="tgm_search_filter_no_senders">Không có thành viên để chọn</string>
 </resources>

@@ -248,4 +248,24 @@ class MessageSearchHelperTest {
             Assert.assertEquals(listOf(0, 1, 2), repository.requestedCursors)
             Assert.assertEquals(2, repository.lastRequestedCursor)
         }
+
+    @Test
+    fun roomSearch_passesFilterOnSearchAndLoadMore() =
+        runTest {
+            repository.response = UnifiedSearchRepository.UnifiedSearchResults(5, true, listOf(createMessageEntry()))
+            val filter = MessageSearchFilter(personId = "thao", since = 1L, until = 2L)
+
+            val sut = MessageSearchHelper(
+                repository,
+                currentUser = userProvider.currentUser.blockingGet(),
+                fromRoom = "room"
+            )
+
+            sut.startMessageSearch("foo", filter)
+            Assert.assertEquals(filter, repository.lastFilter)
+
+            repository.lastFilter = null
+            sut.loadMore()
+            Assert.assertEquals(filter, repository.lastFilter)
+        }
 }

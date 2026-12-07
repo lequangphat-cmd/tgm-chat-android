@@ -17,8 +17,13 @@ import android.view.MenuItem
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.widget.SearchView
+import androidx.core.util.Pair
+import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import autodagger.AutoInjector
+import com.google.android.material.chip.Chip
+import com.google.android.material.datepicker.MaterialDatePicker
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.nextcloud.talk.R
 import com.nextcloud.talk.activities.BaseActivity
@@ -28,6 +33,7 @@ import com.nextcloud.talk.application.NextcloudTalkApplication
 import com.nextcloud.talk.conversationlist.ConversationsListActivity
 import com.nextcloud.talk.data.user.model.User
 import com.nextcloud.talk.databinding.ActivityMessageSearchBinding
+import com.nextcloud.talk.models.json.participants.Participant
 import com.nextcloud.talk.utils.bundle.BundleKeys
 import com.nextcloud.talk.utils.rx.SearchViewObservable.Companion.observeSearchView
 import eu.davidea.flexibleadapter.FlexibleAdapter
@@ -37,6 +43,11 @@ import io.reactivex.Observable
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.Disposable
 import io.reactivex.schedulers.Schedulers
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
@@ -77,6 +88,7 @@ class MessageSearchActivity : BaseActivity() {
         val roomToken = intent.getStringExtra(BundleKeys.KEY_ROOM_TOKEN)!!
         viewModel.initialize(roomToken)
         setupStateObserver()
+        setupFilters()
 
         binding.swipeRefreshLayout.setOnRefreshListener {
             viewModel.refresh(searchView.query?.toString())
@@ -103,6 +115,94 @@ class MessageSearchActivity : BaseActivity() {
                 MessageSearchViewModel.ErrorState -> showError()
                 is MessageSearchViewModel.FinishedState -> onFinish()
             }
+        }
+    }
+
+    private fun setupFilters() {
+        val senderChip = binding.messageSearchFilterSender
+        val dateChip = binding.messageSearchFilterDate
+        listOf(senderChip, dateChip).forEach(viewThemeUtils.talk::themeChipFilter)
+
+        senderChip.setOnClickListener {
+            viewModel.loadSenders()
+            showSenderDialogWhenLoaded()
+        }
+        senderChip.setOnCloseIconClickListener { viewModel.setSender(null) }
+        dateChip.setOnClickListener { showDateRangePicker() }
+        dateChip.setOnCloseIconClickListener { viewModel.setDateRange(null, null) }
+
+        viewModel.filter.observe(this) { filter ->
+            showChipValue(senderChip, filter.personName, R.string.tgm_search_filter_sender)
+            showChipValue(dateChip, formatDateRange(filter), R.string.tgm_search_filter_date)
+        }
+    }
+
+    private fun showChipValue(chip: Chip, value: String?, emptyText: Int) {
+        chip.text = value ?: getString(emptyText)
+        chip.isCheckable = true
+        chip.isChecked = value != null
+        chip.isCheckable = false
+        chip.isCloseIconVisible = value != null
+    }
+
+    private fun showSenderDialogWhenLoaded() {
+        viewModel.senders.observe(this, object : Observer<List<Participant>?> {
+            override fun onChanged(value: List<Participant>?) {
+                if (value == null) {
+                    return
+                }
+                viewModel.senders.removeObserver(this)
+                showSenderDialog(value)
+            }
+        })
+    }
+
+    private fun showSenderDialog(senders: List<Participant>) {
+        if (senders.isEmpty()) {
+            Snackbar.make(binding.root, R.string.tgm_search_filter_no_senders, Snackbar.LENGTH_SHORT).show()
+            return
+        }
+        val names = listOf(getString(R.string.tgm_search_filter_any_sender)) + senders.map { it.displayName.orEmpty() }
+        val builder = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.tgm_search_filter_sender)
+            .setItems(names.toTypedArray()) { _, which ->
+                viewModel.setSender(if (which == 0) null else senders[which - 1])
+            }
+        viewThemeUtils.dialog.colorMaterialAlertDialogBackground(this, builder)
+        builder.show()
+    }
+
+    private fun showDateRangePicker() {
+        val filter = viewModel.filter.value
+        val builder = MaterialDatePicker.Builder.dateRangePicker()
+            .setTitleText(R.string.tgm_search_filter_date)
+        if (filter?.since != null && filter.until != null) {
+            builder.setSelection(
+                Pair(toPickerMillis(filter.since), toPickerMillis(filter.until - 1))
+            )
+        }
+        val picker = builder.build()
+        picker.addOnPositiveButtonClickListener { selection ->
+            val first = selection.first ?: return@addOnPositiveButtonClickListener
+            val last = selection.second ?: first
+            viewModel.setDateRange(
+                startOfDaySeconds(pickerDate(first)),
+                startOfDaySeconds(pickerDate(last).plusDays(1))
+            )
+        }
+        picker.show(supportFragmentManager, DATE_PICKER_TAG)
+    }
+
+    private fun formatDateRange(filter: MessageSearchFilter): String? {
+        val since = filter.since ?: return null
+        val until = filter.until ?: return null
+        val formatter = DateTimeFormatter.ofPattern(DATE_PATTERN)
+        val first = localDate(since)
+        val last = localDate(until - 1)
+        return if (first == last) {
+            first.format(formatter)
+        } else {
+            "${first.format(formatter)} - ${last.format(formatter)}"
         }
     }
 
@@ -244,6 +344,20 @@ class MessageSearchActivity : BaseActivity() {
     }
 
     companion object {
+        private const val DATE_PICKER_TAG = "MessageSearchDatePicker"
+        private const val DATE_PATTERN = "dd/MM/yyyy"
+
+        /** The date picker returns midnight UTC of the picked day. */
+        private fun pickerDate(millis: Long): LocalDate = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+
+        private fun toPickerMillis(seconds: Long): Long =
+            localDate(seconds).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+        private fun localDate(seconds: Long): LocalDate =
+            Instant.ofEpochSecond(seconds).atZone(ZoneId.systemDefault()).toLocalDate()
+
+        private fun startOfDaySeconds(date: LocalDate): Long = date.atStartOfDay(ZoneId.systemDefault()).toEpochSecond()
+
         const val RESULT_KEY_MESSAGE_ID = "MessageSearchActivity.result.message"
         const val RESULT_KEY_THREAD_ID = "MessageSearchActivity.result.thread"
     }
