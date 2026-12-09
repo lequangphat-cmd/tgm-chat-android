@@ -122,7 +122,8 @@ def launcher_and_splash():
     """App icon in the app drawer, the launch screen and the first (login) page."""
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
     time.sleep(2)
-    adb("shell", "input", "swipe", "540", "1800", "540", "400", "300")
+    w, h = map(int, re.findall(r"\d+", adb("shell", "wm", "size"))[-2:])
+    adb("shell", "input", "swipe", str(w // 2), str(h * 4 // 5), str(w // 2), str(h // 5), "400")
     time.sleep(3)
     shot("bieu-tuong-app")
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
@@ -130,7 +131,8 @@ def launcher_and_splash():
     adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1", check=False)
     time.sleep(0.6)
     shot("man-hinh-mo-app")
-    time.sleep(12)
+    wait_for(lambda: len(web_texts()) > 3, 45)
+    time.sleep(2)
     shot("trang-dang-nhap")
     adb("shell", "am", "force-stop", PKG)
 
