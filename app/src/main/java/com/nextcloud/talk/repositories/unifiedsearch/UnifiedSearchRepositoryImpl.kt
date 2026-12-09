@@ -8,6 +8,7 @@
 package com.nextcloud.talk.repositories.unifiedsearch
 
 import com.nextcloud.talk.api.NcApiCoroutines
+import com.nextcloud.talk.messagesearch.MessageSearchFilter
 import com.nextcloud.talk.models.domain.SearchMessageEntry
 import com.nextcloud.talk.models.json.unifiedsearch.UnifiedSearchEntry
 import com.nextcloud.talk.models.json.unifiedsearch.UnifiedSearchResponseData
@@ -39,7 +40,8 @@ class UnifiedSearchRepositoryImpl(private val api: NcApiCoroutines) : UnifiedSea
         roomToken: String,
         searchTerm: String,
         cursor: Int,
-        limit: Int
+        limit: Int,
+        filter: MessageSearchFilter
     ): UnifiedSearchRepository.UnifiedSearchResults<SearchMessageEntry> {
         val result = api.performUnifiedSearch(
             credentials,
@@ -47,7 +49,10 @@ class UnifiedSearchRepositoryImpl(private val api: NcApiCoroutines) : UnifiedSea
             searchTerm,
             fromUrlForRoom(roomToken),
             limit,
-            cursor
+            cursor,
+            filter.personId,
+            filter.since,
+            filter.until
         )
         return mapToMessageResults(result.ocs?.data!!, searchTerm, limit)
     }

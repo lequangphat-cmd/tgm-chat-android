@@ -29,9 +29,14 @@ class MessageSearchHelper @JvmOverloads constructor(
     private var previousSearch: String? = null
     private var previousCursor: Int = 0
     private var previousResults: List<SearchMessageEntry> = emptyList()
+    private var filter = MessageSearchFilter()
 
-    suspend fun startMessageSearch(search: String): MessageSearchResults {
+    suspend fun startMessageSearch(
+        search: String,
+        filter: MessageSearchFilter = MessageSearchFilter()
+    ): MessageSearchResults {
         resetCachedData()
+        this.filter = filter
         return doSearch(search)
     }
 
@@ -99,7 +104,8 @@ class MessageSearchHelper @JvmOverloads constructor(
                     url,
                     roomToken = fromRoom,
                     searchTerm = search,
-                    cursor = cursor
+                    cursor = cursor,
+                    filter = filter
                 )
             }
 

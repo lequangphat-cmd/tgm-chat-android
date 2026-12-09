@@ -7,6 +7,7 @@
  */
 package com.nextcloud.talk.test.fakes
 
+import com.nextcloud.talk.messagesearch.MessageSearchFilter
 import com.nextcloud.talk.models.domain.SearchMessageEntry
 import com.nextcloud.talk.repositories.unifiedsearch.UnifiedSearchRepository
 
@@ -14,6 +15,7 @@ class FakeUnifiedSearchRepository : UnifiedSearchRepository {
 
     lateinit var response: UnifiedSearchRepository.UnifiedSearchResults<SearchMessageEntry>
     var lastRequestedCursor = -1
+    var lastFilter: MessageSearchFilter? = null
     val requestedCursors = mutableListOf<Int>()
     val responsesByCursor = mutableMapOf<Int, UnifiedSearchRepository.UnifiedSearchResults<SearchMessageEntry>>()
 
@@ -38,8 +40,10 @@ class FakeUnifiedSearchRepository : UnifiedSearchRepository {
         roomToken: String,
         searchTerm: String,
         cursor: Int,
-        limit: Int
+        limit: Int,
+        filter: MessageSearchFilter
     ): UnifiedSearchRepository.UnifiedSearchResults<SearchMessageEntry> {
+        lastFilter = filter
         lastRequestedCursor = cursor
         requestedCursors += cursor
         return responseFor(cursor)

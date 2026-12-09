@@ -24,6 +24,7 @@ import com.nextcloud.talk.models.json.generic.GenericOverall
 import com.nextcloud.talk.models.json.hovercard.HoverCardOverall
 import com.nextcloud.talk.models.json.invitation.InvitationOverall
 import com.nextcloud.talk.models.json.participants.AddParticipantOverall
+import com.nextcloud.talk.models.json.participants.ParticipantsOverall
 import com.nextcloud.talk.models.json.participants.TalkBan
 import com.nextcloud.talk.models.json.participants.TalkBanOverall
 import com.nextcloud.talk.models.json.passwordResult.PasswordResultOverall
@@ -555,8 +556,17 @@ interface NcApiCoroutines {
         @Query("term") term: String,
         @Query("from") fromUrl: String?,
         @Query("limit") limit: Int,
-        @Query("cursor") cursor: Int
+        @Query("cursor") cursor: Int,
+        @Query("person") person: String? = null,
+        @Query("since") since: Long? = null,
+        @Query("until") until: Long? = null
     ): UnifiedSearchOverall
+
+    @GET
+    suspend fun getParticipants(
+        @Header("Authorization") authorization: String,
+        @Url url: String
+    ): ParticipantsOverall
 
     // Url is: /api/{apiVersion}/chat/{token}/read
     @FormUrlEncoded

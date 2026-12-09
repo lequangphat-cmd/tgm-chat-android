@@ -32,6 +32,7 @@ for TGM, locked to `https://chat.tgmdental.net`.
 | Notifications: 1-1 chats have no conversation title (name was shown twice); dark-mode primary colour is TGM gold instead of Nextcloud blue | `jobs/NotificationWorker.kt`, `res/values-night/colors.xml` |
 | Web tabs: old web cookies dropped once per app start (stale login-page session bounced Tệp tin to /login), text zoom capped at 115 %, algorithmic darkening on so web tabs follow dark mode | `tgm/TgmWebActivity.kt` |
 | Chat floating date: smaller raised pill, hides after 0.7 s (was 1.2 s) so it covers sender names less | `ui/chat/ChatView.kt` |
+| Message search in a conversation: filter chips Người gửi (conversation users) and Ngày gửi (date range), sent to the unified search as `person`, `since`, `until` (Unix seconds); with a filter set an empty search term lists all matching messages | `messagesearch/*`, `repositories/unifiedsearch/*`, `api/NcApiCoroutines.kt`, `res/layout/activity_message_search.xml`, `res/values*/tgm_strings.xml` |
 | CI build, publish to pre-release `build-<branch>` | `.github/workflows/tgm-build.yml` (upstream workflows removed) |
 | Firebase values from secret | `tgm/apply-firebase.py` |
 

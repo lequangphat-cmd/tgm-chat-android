@@ -6,6 +6,7 @@
  */
 package com.nextcloud.talk.repositories.unifiedsearch
 
+import com.nextcloud.talk.messagesearch.MessageSearchFilter
 import com.nextcloud.talk.models.domain.SearchMessageEntry
 
 interface UnifiedSearchRepository {
@@ -25,7 +26,8 @@ interface UnifiedSearchRepository {
         roomToken: String,
         searchTerm: String,
         cursor: Int = 0,
-        limit: Int = DEFAULT_PAGE_SIZE
+        limit: Int = DEFAULT_PAGE_SIZE,
+        filter: MessageSearchFilter = MessageSearchFilter()
     ): UnifiedSearchResults<SearchMessageEntry>
 
     companion object {
