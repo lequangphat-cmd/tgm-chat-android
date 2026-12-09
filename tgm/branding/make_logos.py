@@ -86,6 +86,11 @@ def card(wide, width, pad=0.06, radius=0.08):
     return out
 
 
+def plain(wide, width):
+    """Wide logo alone on transparent, for cream backgrounds."""
+    return wide.resize((width, round(wide.height * width / wide.width)), Image.LANCZOS)
+
+
 def app_icon(emblem, size, ratio=0.88):
     """Square app icon: emblem on a radial cream to light gold background."""
     return on_canvas(emblem, size, ratio, None, gradient(size, size, radial=True))
@@ -111,6 +116,7 @@ def android(root, emblem, wide):
         save(gradient(round(108 * k), round(108 * k), radial=True), f'{res}/drawable-{d}/ic_launcher_background.png')
         save(app_icon(emblem, round(48 * k)), f'{res}/mipmap-{d}/ic_launcher.png')
         save(card(wide, round(240 * k)), f'{res}/drawable-{d}/ic_logo.png')
+        save(plain(wide, round(260 * k)), f'{res}/drawable-{d}/ic_splash_logo.png')
     save(app_icon(emblem, 512), os.path.join(root, 'app/src/main/ic_launcher-web.png'), rgb=True)
 
 
@@ -122,7 +128,8 @@ def ios(root, emblem, wide):
     for s in (1, 2, 3):
         sfx = '' if s == 1 else f'@{s}x'
         save(card(wide, 250 * s, pad=0.04), f'{xc}/loginLogo.imageset/loginLogo{sfx}.png')
-        save(card(wide, 280 * s, pad=0.04), f'{xc}/launchscreen.imageset/launchscreen{sfx}.png')
+        save(plain(wide, 280 * s), f'{xc}/launchscreen.imageset/launchscreen{sfx}.png')
+    save(gradient(390, 844), f'{xc}/launchBackground.imageset/launchBackground.png')
 
 
 def web(root, emblem, wide):
@@ -134,6 +141,7 @@ def web(root, emblem, wide):
     # maskable: keep the emblem inside the 80% safe circle
     save(app_icon(emblem, 512, 0.78), f'{img}/icon-maskable-512.png')
     save(card(wide, 1200, pad=0.04), f'{img}/logo-header.png')
+    save(plain(wide, 1200), f'{img}/logo-header-plain.png')
 
 
 def main():

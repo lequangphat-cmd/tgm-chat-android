@@ -9,6 +9,8 @@
 <resources>
     <color name="colorPrimary">#914021</color>
     <color name="colorPrimaryDark">#7A3519</color>
+    <color name="tgm_splash_top">#FFFCF4</color>
+    <color name="tgm_splash_bottom">#EEDCB4</color>
     <color name="colorAccent">@color/colorPrimary</color>
     <color name="disabled_text">#ff888888</color>
     <color name="textColorOnPrimaryBackground">#ffffff</color> <!-- white/black depending on primary color -->
