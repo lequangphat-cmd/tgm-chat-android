@@ -14,8 +14,9 @@ for TGM, locked to `https://chat.tgmdental.net`.
 | --- | --- |
 | App name, server URL, push proxy URL, single account, branded flags | `app/src/main/res/values/setup.xml` |
 | Package name `net.tgmdental.chat` | `app/build.gradle.kts`, `res/xml/*.xml`, contacts mime type |
-| Icons and logo | `res/mipmap-*`, `res/drawable-*dpi/ic_launcher_foreground.png`, `ic_logo.png`, `drawable/ic_launcher_background.xml` |
+| Icons and logo (30/10 years artwork from TGM, 07/12/2026): app icon is the round emblem on a cream to light gold background (client sample 2), `ic_logo` is the horizontal header logo, background removed, on a cream to light gold card (sample B; splash, login, empty chat list, shown untinted). Rebuild all sizes with `tgm/branding/make_logos.py` from the originals in `tgm/branding/source/` | `res/mipmap-*`, `res/drawable-*dpi/ic_launcher_foreground.png`, `ic_logo.png`, `drawable-*dpi/ic_launcher_background.png`, `conversationlist/ui/ConversationsEmptyState.kt`, `tgm/branding/` |
 | Brand colour | `res/values/colors.xml` |
+| Launch screen: cream to light gold gradient with the header logo (no card), light status and navigation bars, Android 12+ splash background cream | `res/drawable/launch_screen.xml`, `res/drawable-*dpi/ic_splash_logo.png`, `res/values/styles.xml` (`AppTheme.Launcher`), `res/values/colors.xml` (`tgm_splash_*`) |
 | Vietnamese translation (upstream has none) | `res/values-vi/strings.xml` |
 | Release signing from environment, CI version code | `app/build.gradle.kts` |
 | API user agent keeps upstream version (`UPSTREAM_VERSION_NAME`, update on upstream merge) so the Talk server does not answer 426 "app is outdated" | `app/build.gradle.kts`, `utils/ApiUtils.kt` |
