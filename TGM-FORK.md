@@ -14,7 +14,7 @@ for TGM, locked to `https://chat.tgmdental.net`.
 | --- | --- |
 | App name, server URL, push proxy URL, single account, branded flags | `app/src/main/res/values/setup.xml` |
 | Package name `net.tgmdental.chat` | `app/build.gradle.kts`, `res/xml/*.xml`, contacts mime type |
-| Icons and logo | `res/mipmap-*`, `res/drawable-*dpi/ic_launcher_foreground.png`, `ic_logo.png`, `drawable/ic_launcher_background.xml` |
+| Icons and logo (30/10 years artwork from TGM, 07/12/2026): app icon is the round emblem on white, `ic_logo` is the horizontal header logo on a white card (splash, login, empty chat list, shown untinted). Rebuild all sizes with `tgm/branding/make_logos.py` from the originals in `tgm/branding/source/` | `res/mipmap-*`, `res/drawable-*dpi/ic_launcher_foreground.png`, `ic_logo.png`, `drawable/ic_launcher_background.xml`, `conversationlist/ui/ConversationsEmptyState.kt`, `tgm/branding/` |
 | Brand colour | `res/values/colors.xml` |
 | Vietnamese translation (upstream has none) | `res/values-vi/strings.xml` |
 | Release signing from environment, CI version code | `app/build.gradle.kts` |
