@@ -40,22 +40,9 @@ class PlatformPermissionUtilImpl(private val context: Context) : PlatformPermiss
 
     override fun isFilesPermissionGranted(): Boolean =
         when {
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {
-                if (
-                    PermissionChecker.checkSelfPermission(context, Manifest.permission.READ_MEDIA_IMAGES)
-                    == PermissionChecker.PERMISSION_GRANTED ||
-                    PermissionChecker.checkSelfPermission(context, Manifest.permission.READ_MEDIA_VIDEO)
-                    == PermissionChecker.PERMISSION_GRANTED ||
-                    PermissionChecker.checkSelfPermission(context, Manifest.permission.READ_MEDIA_AUDIO)
-                    == PermissionChecker.PERMISSION_GRANTED
-                ) {
-                    Log.d(TAG, "Permission is granted (SDK 33 or greater)")
-                    true
-                } else {
-                    Log.d(TAG, "Permission is revoked (SDK 33 or greater)")
-                    false
-                }
-            }
+            // TGM: on Android 13+ files are picked with the system picker or shared to the app,
+            // which grants access per file; READ_MEDIA_IMAGES/VIDEO are removed from the manifest.
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> true
             Build.VERSION.SDK_INT > Build.VERSION_CODES.Q -> {
                 if (PermissionChecker.checkSelfPermission(
                         context,

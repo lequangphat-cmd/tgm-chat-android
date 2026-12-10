@@ -118,10 +118,30 @@ def check_credentials(user, password):
         return f"failed: {type(e).__name__}"
 
 
+def launcher_and_splash():
+    """App icon in the app drawer, the launch screen and the first (login) page."""
+    adb("shell", "input", "keyevent", "KEYCODE_HOME")
+    time.sleep(2)
+    w, h = map(int, re.findall(r"\d+", adb("shell", "wm", "size"))[-2:])
+    adb("shell", "input", "swipe", str(w // 2), str(h * 4 // 5), str(w // 2), str(h // 5), "400")
+    time.sleep(3)
+    shot("bieu-tuong-app")
+    adb("shell", "input", "keyevent", "KEYCODE_HOME")
+    time.sleep(1)
+    adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1", check=False)
+    time.sleep(0.6)
+    shot("man-hinh-mo-app")
+    wait_for(lambda: len(web_texts()) > 3, 45)
+    time.sleep(2)
+    shot("trang-dang-nhap")
+    adb("shell", "am", "force-stop", PKG)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     # the CI emulator is slow; keep "app isn't responding" dialogs from covering the screen
     adb("shell", "settings", "put", "global", "hide_error_dialogs", "1", check=False)
+    launcher_and_splash()
     user, password = os.environ["TGM_TEST_USER"].strip(), os.environ["TGM_TEST_APP_PASSWORD"].strip()
     q = urllib.parse.quote
     report.append("credential check: " + check_credentials(user, password))

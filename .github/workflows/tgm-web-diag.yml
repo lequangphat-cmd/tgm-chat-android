@@ -17,6 +17,9 @@ on:
       dark:
         description: Apply the app's dark theme script ("1")
         default: "0"
+      desktop:
+        description: Also screenshot the desktop web (Tin nhắn, Tệp tin, Danh bạ at 1440x900, "1")
+        default: "0"
 
 permissions:
   contents: read
@@ -42,6 +45,13 @@ jobs:
           TGM_VIEW_H: ${{ inputs.height }}
           TGM_DARK: ${{ inputs.dark }}
         run: python tgm/webdiag/web_diag.py
+      - name: Render desktop web
+        if: inputs.desktop == '1'
+        env:
+          TGM_TEST_USER: ${{ secrets.TGM_TEST_USER }}
+          TGM_TEST_APP_PASSWORD: ${{ secrets.TGM_TEST_APP_PASSWORD }}
+          TGM_OUT: web-diag/desktop
+        run: python tgm/webdiag/web_desktop.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
